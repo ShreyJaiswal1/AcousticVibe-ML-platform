@@ -1,0 +1,12 @@
+fastapi>=0.110.0
+uvicorn>=0.28.0
+yt-dlp>=2024.03.15
+librosa>=0.10.1
+soundfile>=0.12.1
+transformers>=4.38.2
+torch>=2.6.0
+numpy>=1.26.4
+scikit-learn>=1.4.1
+python-multipart>=0.0.9
+twelvelabs>=0.2.0
+

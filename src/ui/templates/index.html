@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcousticVibe-ML Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: #09090b;
+            --foreground: #fafafa;
+            --card: #09090b;
+            --card-foreground: #fafafa;
+            --primary: #fafafa;
+            --primary-foreground: #18181b;
+            --secondary: #27272a;
+            --secondary-foreground: #fafafa;
+            --muted: #18181b;
+            --muted-foreground: #a1a1aa;
+            --accent: #27272a;
+            --accent-foreground: #fafafa;
+            --border: #27272a;
+            --input: #27272a;
+            --radius: 8px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            padding: 40px 24px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            max-width: 1400px;
+            margin: 0 auto 32px auto;
+            padding-bottom: 20px;
+            border-b: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--foreground);
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: var(--muted-foreground);
+            margin-top: 2px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--foreground);
+            margin-bottom: 16px;
+            letter-spacing: -0.01em;
+            text-transform: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--foreground);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-control::placeholder {
+            color: #52525b;
+        }
+
+        .form-control:focus {
+            border-color: #52525b;
+        }
+
+        /* Tabs styled like Shadcn Segmented Controls */
+        .tabs {
+            display: flex;
+            background-color: var(--muted);
+            border-radius: 6px;
+            padding: 2px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--muted-foreground);
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 12px;
+            transition: all 0.1s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--background);
+            color: var(--foreground);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            padding: 9px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary:hover {
+            background-color: #e4e4e7;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--foreground);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+        }
+
+        .btn-outline:hover {
+            background-color: #18181b;
+        }
+
+        /* Drag and Drop Zone */
+        .drag-zone {
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            background-color: var(--muted);
+            transition: all 0.15s ease;
+            margin-bottom: 14px;
+        }
+
+        .drag-zone:hover {
+            border-color: #52525b;
+        }
+
+        .drag-zone svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--muted-foreground);
+            margin-bottom: 8px;
+        }
+
+        .drag-zone-text {
+            font-size: 12px;
+            color: var(--muted-foreground);
+            line-height: 1.4;
+        }
+
+        .drag-zone-text span {
+            color: var(--foreground);
+            font-weight: 500;
+        }
+
+        .drag-file-indicator {
+            display: none;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #10b981;
+            font-weight: 500;
+        }
+
+        /* Console Logs */
+        .logs-panel {
+            background-color: #020202;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            height: 160px;
+            font-family: monospace;
+            font-size: 11px;
+            overflow-y: auto;
+            color: var(--muted-foreground);
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            border-left: 1px solid #3f3f3f;
+            padding-left: 8px;
+        }
+
+        .log-entry.error {
+            color: #f87171;
+            border-color: #ef4444;
+        }
+
+        .log-entry.success {
+            color: #34d399;
+            border-color: #10b981;
+        }
+
+        /* Main Area */
+        .main-space {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .vibe-map-row {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 24px;
+            height: 440px;
+        }
+
+        .vibe-map-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .vibe-map-canvas-wrapper {
+            position: relative;
+            flex: 1;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-label {
+            position: absolute;
+            font-size: 9px;
+            color: #52525b;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            pointer-events: none;
+        }
+
+        .lbl-top-left { top: 12px; left: 16px; }
+        .lbl-bottom-right { bottom: 12px; right: 16px; }
+
+        /* Inspector Panel */
+        .inspector-panel {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .inspector-placeholder {
+            margin: auto;
+            text-align: center;
+            color: var(--muted-foreground);
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        .inspector-placeholder svg {
+            width: 32px;
+            height: 32px;
+            stroke: #27272a;
+            margin-bottom: 8px;
+        }
+
+        .inspector-content {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .inspector-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--foreground);
+            margin-bottom: 2px;
+        }
+
+        .inspector-header p {
+            font-size: 11px;
+            color: var(--muted-foreground);
+            margin-bottom: 16px;
+            word-break: break-all;
+        }
+
+        .metric-pill-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .metric-pill {
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 9px;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .metric-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .feature-bar-row {
+            margin-bottom: 10px;
+        }
+
+        .feature-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--muted-foreground);
+            margin-bottom: 4px;
+        }
+
+        .feature-bar-bg {
+            background-color: var(--muted);
+            height: 4px;
+            border-radius: 9999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .feature-bar-fill {
+            height: 100%;
+            background-color: var(--foreground);
+            width: 0%;
+            transition: width 0.35s ease-out;
+        }
+
+        /* Chroma Grid */
+        .chroma-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 2px;
+            margin-top: 12px;
+        }
+
+        .chroma-cell {
+            height: 20px;
+            background-color: var(--muted);
+            border-radius: 2px;
+            border: 1px solid var(--border);
+            position: relative;
+            cursor: help;
+        }
+
+        .chroma-cell-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #fafafa;
+            border-radius: 1px;
+            transition: height 0.3s ease;
+        }
+
+        .chroma-label-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #000;
+            color: #fff;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 8px;
+            visibility: hidden;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .chroma-cell:hover .chroma-label-tooltip {
+            visibility: visible;
+        }
+
+        /* Library & Recommendations grid split */
+        .library-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            min-height: 360px;
+        }
+
+        .tracks-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        /* Flat list items styled like Shadcn Table/Rows */
+        .track-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+        }
+
+        .track-card:hover {
+            background-color: var(--muted);
+        }
+
+        .track-card.selected {
+            border-color: #52525b;
+            background-color: var(--muted);
+        }
+
+        .track-info-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-meta {
+            min-width: 0;
+        }
+
+        .track-title {
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--foreground);
+        }
+
+        .track-id-badge {
+            font-family: monospace;
+            font-size: 10px;
+            color: var(--muted-foreground);
+            background-color: #18181b;
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+
+        .track-badges {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 2px;
+        }
+
+        .badge-pill {
+            font-size: 10px;
+            font-weight: 500;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            color: var(--muted-foreground);
+        }
+
+        .track-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Minimal clean checkboxes */
+        .checkbox-container {
+            display: block;
+            position: relative;
+            padding-left: 16px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 14px;
+            width: 14px;
+            background-color: transparent;
+            border: 1px solid #52525b;
+            border-radius: 3px;
+            transition: all 0.1s ease;
+        }
+
+        .checkbox-container:hover input ~ .checkmark {
+            border-color: #a1a1aa;
+        }
+
+        .checkbox-container input:checked ~ .checkmark {
+            background-color: var(--foreground);
+            border-color: var(--foreground);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        .checkbox-container input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .checkbox-container .checkmark:after {
+            left: 4px;
+            top: 1px;
+            width: 3px;
+            height: 6px;
+            border: solid var(--primary-foreground);
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Recommendations */
+        .recs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rec-item {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .similarity-meter {
+            text-align: right;
+            min-width: 80px;
+        }
+
+        .similarity-percentage {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--foreground);
+            margin-bottom: 2px;
+        }
+
+        .similarity-bar-bg {
+            width: 60px;
+            height: 3px;
+            background-color: var(--muted);
+            border-radius: 9999px;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .similarity-bar-fill {
+            height: 100%;
+            background-color: var(--foreground);
+            width: 0%;
+            transition: width 0.4s ease-out;
+        }
+
+        /* Monochrome bouncing line visualizer */
+        .playing-visualizer {
+            display: none;
+            align-items: flex-end;
+            gap: 2.5px;
+            height: 12px;
+        }
+
+        .playing .playing-visualizer {
+            display: flex;
+        }
+
+        .visualizer-bar {
+            width: 1.5px;
+            background-color: var(--foreground);
+            height: 2px;
+            animation: bounce 0.8s ease infinite alternate;
+        }
+
+        .visualizer-bar:nth-child(2) { animation-delay: 0.15s; }
+        .visualizer-bar:nth-child(3) { animation-delay: 0.3s; }
+        .visualizer-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        @keyframes bounce {
+            0% { height: 2px; }
+            100% { height: 10px; }
+        }
+
+        .multi-seed-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .multi-seed-text {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+        }
+
+        .btn-playlist {
+            background-color: var(--foreground);
+            color: var(--primary-foreground);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+        }
+
+        .btn-playlist:hover {
+            background-color: #e4e4e7;
+        }
+
+        @media (max-width: 960px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+            .vibe-map-row {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .vibe-map-canvas-wrapper {
+                height: 300px;
+            }
+            .library-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <h1>AcousticVibe-ML Platform</h1>
+            <p>Semantic Audio Similarity & Acoustic Diagnostics</p>
+        </div>
+        <div class="system-status">
+            <div class="status-dot"></div>
+            <span>MERT Neural Pipeline: <strong id="status-model-name">active (CPU/GPU)</strong></span>
+        </div>
+    </header>
+
+    <div class="app-grid">
+        <!-- Left Column: Controls -->
+        <div class="sidebar">
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab-btn active" id="tab-yt" onclick="switchIngestTab('yt')">YouTube URL</button>
+                    <button class="tab-btn" id="tab-file" onclick="switchIngestTab('file')">Local File</button>
+                </div>
+
+                <!-- YT Form -->
+                <form id="form-ingest-yt" onsubmit="handleIngestYt(event)">
+                    <div class="form-group">
+                        <label for="yt-track-id">Track ID (Optional)</label>
+                        <input type="text" id="yt-track-id" class="form-control" placeholder="e.g. blinding_lights (Auto if empty)" pattern="^[a-zA-Z0-9_-]+$">
+                    </div>
+                    <div class="form-group">
+                        <label for="yt-title">Title / Artist (Optional)</label>
+                        <input type="text" id="yt-title" class="form-control" placeholder="e.g. Blinding Lights (Auto if empty)">
+                    </div>
+                    <div class="form-group">
+                        <label for="yt-url">YouTube Link</label>
+                        <input type="url" id="yt-url" class="form-control" placeholder="https://www.youtube.com/watch?v=..." required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-submit-yt">
+                        Ingest Track
+                    </button>
+                </form>
+
+                <!-- File Form -->
+                <form id="form-ingest-file" style="display:none;" onsubmit="handleIngestFile(event)">
+                    <div class="form-group">
+                        <label for="file-track-id">Track ID</label>
+                        <input type="text" id="file-track-id" class="form-control" placeholder="e.g. beat_raw" pattern="^[a-zA-Z0-9_-]+$">
+                    </div>
+                    <div class="form-group">
+                        <label for="file-title">Title / Artist</label>
+                        <input type="text" id="file-title" class="form-control" placeholder="e.g. Custom Beat">
+                    </div>
+                    <div class="drag-zone" id="file-drag-zone" onclick="triggerFileSelect()">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>
+                        <div class="drag-zone-text">Drop file here or <span>browse</span></div>
+                        <input type="file" id="file-input" style="display:none;" accept="audio/*" onchange="handleFileSelect(event)">
+                        <div class="drag-file-indicator" id="file-indicator-name"></div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-submit-file">
+                        Upload & Vectorize
+                    </button>
+                </form>
+            </div>
+
+            <!-- Logs Card -->
+            <div class="card" style="flex:1;">
+                <h2 class="section-title">Console Output</h2>
+                <div class="logs-panel" id="console-logs">
+                    <div class="log-entry success">Console online. Ready to analyze.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Canvas Map & Lists -->
+        <div class="main-space">
+            <!-- Vibe map & Inspector panel -->
+            <div class="vibe-map-row">
+                <!-- Vibe Canvas container -->
+                <div class="card vibe-map-container" style="padding: 20px;">
+                    <h2 class="section-title">2D Vibe Coordinates Map</h2>
+                    <div class="vibe-map-canvas-wrapper">
+                        <span class="canvas-label lbl-top-left">Acoustic Space Map</span>
+                        <span class="canvas-label lbl-bottom-right">Timbral Distribution</span>
+                        <canvas id="vibe-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Inspector Card -->
+                <div class="card inspector-panel">
+                    <h2 class="section-title">Acoustic Footprint</h2>
+                    <div class="inspector-placeholder" id="inspector-placeholder">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" /></svg>
+                        <p>Select a track to examine its signature analytics profile.</p>
+                    </div>
+                    <div class="inspector-content" id="inspector-content">
+                        <div class="inspector-header">
+                            <h3 id="inspect-title">-</h3>
+                            <p id="inspect-id">-</p>
+                        </div>
+                        
+                        <div class="metric-pill-grid" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="metric-pill">
+                                <div class="metric-label">Estimated Key</div>
+                                <div class="metric-value" id="inspect-key" style="font-size: 13px;">-</div>
+                            </div>
+                            <div class="metric-pill">
+                                <div class="metric-label">Tempo</div>
+                                <div class="metric-value" id="inspect-bpm" style="font-size: 13px;">-</div>
+                            </div>
+                            <div class="metric-pill" style="border-color: #3f3f46;">
+                                <div class="metric-label" style="color: #a1a1aa;">Mood Vibe</div>
+                                <div class="metric-value" id="inspect-mood-category" style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; color: #f4f4f5;">-</div>
+                            </div>
+                        </div>
+
+                        <div class="feature-bar-row">
+                            <div class="feature-bar-label">
+                                <span>Arousal (Energy/Intensity)</span>
+                                <span id="inspect-arousal-lbl">0%</span>
+                            </div>
+                            <div class="feature-bar-bg">
+                                <div class="feature-bar-fill" id="inspect-arousal-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-bar-row">
+                            <div class="feature-bar-label">
+                                <span>Valence (Positivity/Sadness)</span>
+                                <span id="inspect-valence-lbl">0%</span>
+                            </div>
+                            <div class="feature-bar-bg">
+                                <div class="feature-bar-fill" id="inspect-valence-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-bar-row">
+                            <div class="feature-bar-label">
+                                <span>Spectral Centroid (Brightness)</span>
+                                <span id="inspect-brightness-lbl">0%</span>
+                            </div>
+                            <div class="feature-bar-bg">
+                                <div class="feature-bar-fill" id="inspect-brightness-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-bar-row">
+                            <div class="feature-bar-label">
+                                <span>Noisiness (ZCR)</span>
+                                <span id="inspect-noisiness-lbl">0%</span>
+                            </div>
+                            <div class="feature-bar-bg">
+                                <div class="feature-bar-fill" id="inspect-noisiness-bar"></div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 12px;">
+                            <span class="form-group"><label>Harmonic Pitch Distribution (Chroma)</label></span>
+                            <div class="chroma-grid" id="inspect-chroma-grid">
+                                <!-- Cells generated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Library & Recommendation columns -->
+            <div class="library-row">
+                <!-- Track Library -->
+                <div class="card" style="display:flex; flex-direction:column;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+                        <h2 class="section-title" style="margin:0; padding:0; border:none;">
+                            Track Library (<span id="library-count">0</span>)
+                        </h2>
+                    </div>
+
+                    <!-- Multi Seed select control -->
+                    <div class="multi-seed-control" id="multi-seed-bar">
+                        <span class="multi-seed-text" id="multi-seed-text">0 tracks selected for playlist seed</span>
+                        <button class="btn-playlist" onclick="generateMultiSeedPlaylist()">Generate Group Vibe</button>
+                    </div>
+
+                    <div class="tracks-list-container" id="library-list">
+                        <!-- Loaded dynamically -->
+                        <div class="inspector-placeholder" style="margin:40px auto;">Repository empty. Add tracks using the sidebar card.</div>
+                    </div>
+                </div>
+
+                <!-- Recommendation Matchers list -->
+                <div class="card" style="display:flex; flex-direction:column;">
+                    <h2 class="section-title" style="border-bottom: 1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+                        Similarity Matching rank
+                    </h2>
+                    <div class="recs-container" id="recommendations-list">
+                        <div class="inspector-placeholder" style="margin:40px auto;">Select a target track from your library to rank similarity profiles.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'yt';
+        let currentTrackData = [];
+        let projectionPoints = [];
+        let selectedTrackId = null;
+        let selectedSeedTracks = new Set();
+        let hoveredPoint = null;
+
+        // Canvas setup
+        const canvas = document.getElementById('vibe-canvas');
+        const ctx = canvas.getContext('2d');
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+
+        function log(message, type = 'info') {
+            const consoleBox = document.getElementById('console-logs');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const timeStr = new Date().toLocaleTimeString();
+            entry.innerText = `[${timeStr}] ${message}`;
+            consoleBox.appendChild(entry);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function switchIngestTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-yt').className = tab === 'yt' ? 'tab-btn active' : 'tab-btn';
+            document.getElementById('tab-file').className = tab === 'file' ? 'tab-btn active' : 'tab-btn';
+            document.getElementById('form-ingest-yt').style.display = tab === 'yt' ? 'block' : 'none';
+            document.getElementById('form-ingest-file').style.display = tab === 'file' ? 'block' : 'none';
+        }
+
+        // File browser trigger
+        function triggerFileSelect() {
+            document.getElementById('file-input').click();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('file-indicator-name').innerText = `Selected: ${file.name}`;
+                document.getElementById('file-indicator-name').style.display = 'block';
+                
+                // Autofill id & title
+                const baseName = file.name.substring(0, file.name.lastIndexOf('.')).replace(/[^a-zA-Z0-9_-]/g, '_');
+                if (!document.getElementById('file-track-id').value) {
+                    document.getElementById('file-track-id').value = baseName.substring(0, 30).toLowerCase();
+                }
+                if (!document.getElementById('file-title').value) {
+                    document.getElementById('file-title').value = file.name.substring(0, file.name.lastIndexOf('.'));
+                }
+                log(`File staged: ${file.name} (${(file.size / (1024*1024)).toFixed(2)} MB)`);
+            }
+        }
+
+        // Drag handlers
+        const dragZone = document.getElementById('file-drag-zone');
+        dragZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+        dragZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                document.getElementById('file-input').files = e.dataTransfer.files;
+                handleFileSelect({ target: { files: e.dataTransfer.files } });
+            }
+        });
+
+        // Initialize lists
+        async function fetchLibrary() {
+            try {
+                const response = await fetch('/library');
+                const data = await response.json();
+                currentTrackData = data.tracks;
+                document.getElementById('library-count').innerText = currentTrackData.length;
+                renderLibraryList();
+                await fetchProjection();
+            } catch (err) {
+                log(`Failed to fetch library collection: ${err}`, 'error');
+            }
+        }
+
+        async function fetchProjection() {
+            try {
+                const response = await fetch('/projection');
+                const data = await response.json();
+                projectionPoints = data.points;
+                drawProjectionCanvas();
+            } catch (err) {
+                log(`Failed to load coordinate projection: ${err}`, 'error');
+            }
+        }
+
+        function renderLibraryList() {
+            const listContainer = document.getElementById('library-list');
+            if (currentTrackData.length === 0) {
+                listContainer.innerHTML = `<div class="inspector-placeholder" style="margin:40px auto;">Repository empty. Add tracks using the sidebar card.</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            currentTrackData.forEach(track => {
+                const isSelected = track.track_id === selectedTrackId;
+                const isSeedChecked = selectedSeedTracks.has(track.track_id);
+                
+                const itemRow = document.createElement('div');
+                itemRow.className = `track-card ${isSelected ? 'selected playing' : ''}`;
+                itemRow.onclick = () => selectTrack(track.track_id);
+
+                const bpm = track.features?.bpm || '--';
+                const key = track.features?.estimated_key || '--';
+
+                itemRow.innerHTML = `
+                    <div class="track-info-main">
+                        <div class="track-meta">
+                            <div class="track-title" title="${track.title}">${track.title}</div>
+                            <div class="track-badges">
+                                <span class="track-id-badge">${track.track_id}</span>
+                                <span class="badge-pill">${bpm} BPM</span>
+                                <span class="badge-pill">${key}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="track-actions" onclick="event.stopPropagation()">
+                        <div class="playing-visualizer">
+                            <div class="visualizer-bar"></div>
+                            <div class="visualizer-bar"></div>
+                            <div class="visualizer-bar"></div>
+                            <div class="visualizer-bar"></div>
+                        </div>
+                        <label class="checkbox-container">
+                            <input type="checkbox" ${isSeedChecked ? 'checked' : ''} onchange="toggleSeedTrack('${track.track_id}')">
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                `;
+                listContainer.appendChild(itemRow);
+            });
+        }
+
+        // Submits
+        async function handleIngestYt(event) {
+            event.preventDefault();
+            const trackId = document.getElementById('yt-track-id').value.trim();
+            const title = document.getElementById('yt-title').value.trim();
+            const url = document.getElementById('yt-url').value.trim();
+            const btn = document.getElementById('btn-submit-yt');
+
+            btn.disabled = true;
+            btn.innerText = `Vectorizing stream...`;
+            
+            const displayId = trackId || 'Auto-extracting';
+            log(`Triggering YouTube ingestion: ${displayId}`);
+            
+            const reqBody = { youtube_url: url };
+            if (trackId) reqBody.track_id = trackId;
+            if (title) reqBody.title = title;
+            
+            try {
+                const response = await fetch('/ingest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(reqBody)
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    if (data.status === 'skipped') {
+                        log(`Track already exists: ${data.message}`, 'error');
+                    } else {
+                        log(`Successfully ingested ${data.track_id}!`, 'success');
+                        log(`Title: "${data.title}" (${data.features.bpm} BPM)`, 'success');
+                        document.getElementById('form-ingest-yt').reset();
+                        await fetchLibrary();
+                    }
+                } else {
+                    log(`Ingestion failed: ${data.detail}`, 'error');
+                }
+            } catch (err) {
+                log(`Server connection failed: ${err}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = `Ingest Track`;
+            }
+        }
+
+        async function handleIngestFile(event) {
+            event.preventDefault();
+            const trackId = document.getElementById('file-track-id').value;
+            const title = document.getElementById('file-title').value;
+            const fileInput = document.getElementById('file-input');
+            const file = fileInput.files[0];
+            const btn = document.getElementById('btn-submit-file');
+
+            if (!file) {
+                log('Select or drop an audio file first!', 'error');
+                return;
+            }
+
+            if (!trackId) {
+                log('Provide a unique track ID first!', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = `Uploading stream...`;
+            log(`Uploading audio stream: ${trackId}`);
+
+            const form = new FormData();
+            form.append('track_id', trackId);
+            form.append('title', title || file.name);
+            form.append('file', file);
+
+            try {
+                const response = await fetch('/ingest/file', {
+                    method: 'POST',
+                    body: form
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    if (data.status === 'skipped') {
+                        log(`Track already exists: ${data.message}`, 'error');
+                    } else {
+                        log(`File ingested successfully! Features tempo: ${data.features.bpm} BPM`, 'success');
+                        document.getElementById('form-ingest-file').reset();
+                        document.getElementById('file-indicator-name').style.display = 'none';
+                        await fetchLibrary();
+                    }
+                } else {
+                    log(`Upload failed: ${data.detail}`, 'error');
+                }
+            } catch (err) {
+                log(`Server connection failed: ${err}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = `Upload & Vectorize`;
+            }
+        }
+
+        // Selection / inspector details
+        function selectTrack(trackId) {
+            selectedTrackId = trackId;
+            renderLibraryList();
+            
+            const track = currentTrackData.find(t => t.track_id === trackId);
+            if (track) {
+                document.getElementById('inspector-placeholder').style.display = 'none';
+                const content = document.getElementById('inspector-content');
+                content.style.display = 'flex';
+
+                document.getElementById('inspect-title').innerText = track.title;
+                document.getElementById('inspect-id').innerText = `${track.track_id} (${track.youtube_url === 'Local File Upload' ? 'Local File' : 'YouTube Link'})`;
+                
+                const f = track.features || {};
+                document.getElementById('inspect-key').innerText = f.estimated_key || 'Unknown';
+                document.getElementById('inspect-bpm').innerText = f.bpm ? `${f.bpm} BPM` : '120.0';
+                document.getElementById('inspect-mood-category').innerText = f.mood_category || 'Unknown';
+                document.getElementById('inspect-mood-category').title = f.mood_category || 'Unknown';
+
+                // Arousal bar
+                const arousalPercent = (f.arousal || 0.5) * 100;
+                document.getElementById('inspect-arousal-lbl').innerText = `${arousalPercent.toFixed(0)}%`;
+                document.getElementById('inspect-arousal-bar').style.width = `${arousalPercent}%`;
+
+                // Valence bar
+                const valencePercent = (f.valence || 0.5) * 100;
+                document.getElementById('inspect-valence-lbl').innerText = `${valencePercent.toFixed(0)}%`;
+                document.getElementById('inspect-valence-bar').style.width = `${valencePercent}%`;
+
+                // Brightness bar
+                const brightnessPercent = Math.min(100, Math.max(0, ((f.brightness || 2000) - 500) / 45));
+                document.getElementById('inspect-brightness-lbl').innerText = `${brightnessPercent.toFixed(0)}%`;
+                document.getElementById('inspect-brightness-bar').style.width = `${brightnessPercent}%`;
+
+                // Noisiness bar
+                const noisinessPercent = Math.min(100, Math.max(0, (f.noisiness || 0.05) * 500));
+                document.getElementById('inspect-noisiness-lbl').innerText = `${noisinessPercent.toFixed(0)}%`;
+                document.getElementById('inspect-noisiness-bar').style.width = `${noisinessPercent}%`;
+
+                // Chroma
+                const pitchNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                const chromaContainer = document.getElementById('inspect-chroma-grid');
+                chromaContainer.innerHTML = '';
+                const chroma = f.chroma || Array(12).fill(0.1);
+                
+                chroma.forEach((val, idx) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'chroma-cell';
+                    cell.title = `${pitchNames[idx]}: ${(val * 100).toFixed(1)}%`;
+                    cell.innerHTML = `
+                        <div class="chroma-cell-fill" style="height: ${(val * 100).toFixed(0)}%"></div>
+                        <div class="chroma-label-tooltip">${pitchNames[idx]}</div>
+                    `;
+                    chromaContainer.appendChild(cell);
+                });
+            }
+
+            fetchRecommendations(trackId);
+            drawProjectionCanvas();
+        }
+
+        async function fetchRecommendations(trackId) {
+            log(`Running nearest neighbors ranked list for: ${trackId}`);
+            try {
+                const response = await fetch('/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ track_id: trackId, limit: 5 })
+                });
+                const data = await response.json();
+                renderRecommendations(data.recommendations);
+            } catch (err) {
+                log(`Failed to fetch nearest neighbors similarity: ${err}`, 'error');
+            }
+        }
+
+        function renderRecommendations(recs) {
+            const container = document.getElementById('recommendations-list');
+            if (recs.length === 0) {
+                container.innerHTML = `<div class="inspector-placeholder" style="margin:40px auto;">Repository requires more tracks to run similarity ranks.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            recs.forEach(rec => {
+                const item = document.createElement('div');
+                item.className = 'rec-item';
+
+                const percentage = (rec.similarity_score * 100).toFixed(1);
+
+                item.innerHTML = `
+                    <div class="track-info-main">
+                        <div class="track-meta">
+                            <div class="track-title" title="${rec.title}">${rec.title}</div>
+                            <span class="track-id-badge">${rec.track_id}</span>
+                        </div>
+                    </div>
+                    <div class="similarity-meter">
+                        <div class="similarity-percentage">${percentage}%</div>
+                        <div class="similarity-bar-bg">
+                            <div class="similarity-bar-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Multi-select seeds handling
+        function toggleSeedTrack(trackId) {
+            if (selectedSeedTracks.has(trackId)) {
+                selectedSeedTracks.delete(trackId);
+            } else {
+                selectedSeedTracks.add(trackId);
+            }
+            
+            const bar = document.getElementById('multi-seed-bar');
+            if (selectedSeedTracks.size > 0) {
+                bar.style.display = 'flex';
+                document.getElementById('multi-seed-text').innerText = `${selectedSeedTracks.size} tracks selected for combined playlist`;
+            } else {
+                bar.style.display = 'none';
+            }
+        }
+
+        async function generateMultiSeedPlaylist() {
+            const seeds = Array.from(selectedSeedTracks);
+            log(`Synthesizing combined recommendation from seeds: ${seeds.join(', ')}`);
+            
+            try {
+                const response = await fetch('/recommend/playlist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seed_tracks: seeds, limit: 5 })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    log(`Synthesized combined vibe matches! Found matches: ${data.recommendations.length}`, 'success');
+                    renderRecommendations(data.recommendations);
+                } else {
+                    log(`Combined playlist generation failed: ${data.detail}`, 'error');
+                }
+            } catch (err) {
+                log(`Server connection failure: ${err}`, 'error');
+            }
+        }
+
+        // Canvas mapping
+        function setupCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = canvasWidth * window.devicePixelRatio;
+            canvas.height = canvasHeight * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            drawProjectionCanvas();
+        }
+
+        window.addEventListener('resize', setupCanvas);
+
+        function drawProjectionCanvas() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            // Clean subtle backdrop grid
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 1;
+            const gridSpacing = 50;
+            for (let x = 0; x < canvasWidth; x += gridSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvasHeight);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvasHeight; y += gridSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvasWidth, y);
+                ctx.stroke();
+            }
+
+            // Clean axis dividers
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(canvasWidth/2, 0);
+            ctx.lineTo(canvasWidth/2, canvasHeight);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, canvasHeight/2);
+            ctx.lineTo(canvasWidth, canvasHeight/2);
+            ctx.stroke();
+
+            let targetPoint = null;
+            if (selectedTrackId) {
+                targetPoint = projectionPoints.find(p => p.track_id === selectedTrackId);
+            }
+
+            // Render coordinates
+            projectionPoints.forEach(p => {
+                const padding = 30;
+                const cx = padding + p.x * (canvasWidth - padding * 2);
+                const cy = padding + p.y * (canvasHeight - padding * 2);
+
+                const isTarget = p.track_id === selectedTrackId;
+                const isHovered = hoveredPoint && hoveredPoint.track_id === p.track_id;
+                const isSeed = selectedSeedTracks.has(p.track_id);
+
+                // Thin connecting path lines
+                if (targetPoint && !isTarget) {
+                    const tx = padding + targetPoint.x * (canvasWidth - padding * 2);
+                    const ty = padding + targetPoint.y * (canvasHeight - padding * 2);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(cx, cy);
+                    ctx.stroke();
+                }
+
+                // Sharp monochrome nodes
+                if (isTarget) {
+                    ctx.fillStyle = '#fafafa';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = '#09090b';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#fafafa';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (isSeed) {
+                    ctx.fillStyle = '#e4e4e7';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#18181b';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = isHovered ? '#fafafa' : '#52525b';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, isHovered ? 6 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Labels
+                if (isHovered || isTarget) {
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = '500 10px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.title.substring(0, 24), cx, cy - 12);
+                }
+            });
+        }
+
+        // Mouse canvas handling
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            let found = null;
+            projectionPoints.forEach(p => {
+                const padding = 30;
+                const cx = padding + p.x * (canvasWidth - padding * 2);
+                const cy = padding + p.y * (canvasHeight - padding * 2);
+
+                const dist = Math.sqrt((mouseX - cx) ** 2 + (mouseY - cy) ** 2);
+                if (dist < 8) {
+                    found = p;
+                }
+            });
+
+            if (found !== hoveredPoint) {
+                hoveredPoint = found;
+                canvas.style.cursor = found ? 'pointer' : 'default';
+                drawProjectionCanvas();
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            if (hoveredPoint) {
+                selectTrack(hoveredPoint.track_id);
+            }
+        });
+
+        // Initialize
+        window.onload = () => {
+            fetchLibrary();
+            setTimeout(setupCanvas, 200);
+        };
+    </script>
+</body>
+</html>

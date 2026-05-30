@@ -1,0 +1,32 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Local Vector Database & Indices
+*.pkl
+*.db
+*.log
+
+# OS & Editor configurations
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+Thumbs.db
+desktop.ini
+
+# Audio temp downloads (safety fallback)
+temp_upload_*
+temp_mert_*
